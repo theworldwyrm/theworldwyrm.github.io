@@ -23,7 +23,12 @@ type Project = {
   outcome?: string;
   tags: string[];
   link?: { label: string; href: string };
+  media?: Media[];
 };
+
+type Media = { src: string; alt: string; video?: boolean; poster?: string; wide?: boolean };
+
+const img = (file: string) => `${BASE}images/projects/${file}`;
 
 const PROJECTS: Project[] = [
   {
@@ -39,8 +44,14 @@ const PROJECTS: Project[] = [
       'Built a machine-learning workflow in TensorFlow using U-Net models to detect ice ridges.',
       'Applied image-processing techniques to improve data quality across large datasets.',
     ],
-    outcome: 'Hosted a research seminar presenting the work.',
+    outcome: 'Hosted a research seminar presenting the work. Model training continues over the 2026 winter break.',
     tags: ['TensorFlow', 'U-Net', 'MATLAB', 'ESA SNAP', 'SAR', 'Image Processing'],
+    media: [
+      { src: img('sar-presentation.mp4'), poster: img('sar-presentation-poster.jpg'), video: true, alt: 'Presenting SAR data processing in SNAP at the research seminar' },
+      { src: img('sar-snap-patch.png'), alt: 'Processed SAR image patch from SNAP, used for training data' },
+      { src: img('sar-team-1.jpg'), alt: 'The research group after the seminar' },
+      { src: img('sar-team-2.jpg'), alt: 'The research group after the seminar' },
+    ],
   },
   {
     title: 'Precision Agriculture Sensing & Weather Station',
@@ -54,11 +65,19 @@ const PROJECTS: Project[] = [
       'Ran cold-environment temperature tests to evaluate sensor performance.',
       'Learned and applied FreeRTOS for real-time task scheduling.',
       'Operated Ground Penetrating Radar (GPR) to collect field data for a Master’s research project.',
+      'Designed and tested a low-cost weather station (under $50 CAD) using an ESP32 with BME280 and DHT20 sensors, verified outdoors, at room temperature and in a cold lab.',
     ],
     outcome:
       'Presented a poster, “Optical Sensors: Applications in Remote Sensing”, at the UManitoba undergraduate research showcase.',
     tags: ['FreeRTOS', 'Sensors', 'GPR', 'Field Testing'],
     link: { label: 'Weather station repo', href: 'https://github.com/mdzaidkhan1/RSL_WeatherStation' },
+    media: [
+      { src: img('intern-poster-presentation.jpg'), alt: 'Presenting the poster “Design and Test of a Low-Cost Weather Station” (Centre for Earth Observation Science)', wide: true },
+      { src: img('intern-drone-1.jpg'), alt: 'Drone field survey, view from the controller' },
+      { src: img('intern-drone-2.jpg'), alt: 'Flying the survey drone with the research team' },
+      { src: img('intern-weather-station.jpg'), alt: 'Weather station test setup in the field' },
+      { src: img('intern-sensor-board.jpg'), alt: 'Wiring the ESP32 sensor board' },
+    ],
   },
   {
     title: 'Smart Water Quality Monitor',
@@ -251,6 +270,19 @@ export default function App() {
                 {p.did.map((d) => <li key={d}>{d}</li>)}
               </ul>
               {p.outcome && <p className="mt-3 text-sm"><span className="font-semibold text-slate-900">Result: </span>{p.outcome}</p>}
+              {p.media && (
+                <div className="mt-5 grid grid-cols-2 gap-2">
+                  {p.media.map((m) => m.video ? (
+                    <video key={m.src} src={m.src} poster={m.poster} controls playsInline preload="metadata" aria-label={m.alt}
+                           className={`w-full h-32 object-cover rounded-lg bg-black ${m.wide ? 'col-span-2 h-56' : ''}`} />
+                  ) : (
+                    <a key={m.src} href={m.src} target="_blank" rel="noreferrer" className={m.wide ? 'col-span-2' : ''}>
+                      <img src={m.src} alt={m.alt} title={m.alt} loading="lazy"
+                           className={`w-full object-cover rounded-lg border border-slate-200 hover:opacity-90 transition-opacity ${m.wide ? 'h-56' : 'h-32'}`} />
+                    </a>
+                  ))}
+                </div>
+              )}
               <div className="mt-auto pt-5 flex flex-wrap gap-2">{p.tags.map((t) => <Tag key={t}>{t}</Tag>)}</div>
               {p.link && (
                 <a href={p.link.href} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-sky-700 hover:text-sky-900">
