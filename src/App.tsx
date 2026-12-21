@@ -8,7 +8,7 @@ const BASE = import.meta.env.BASE_URL;
 
 const LINKS = {
   email: 'mailto:otoidea@myumanitoba.ca',
-  linkedin: 'https://www.linkedin.com/in/anthony-otoide-9749143a8/',
+  linkedin: 'https://www.linkedin.com/in/anthonyotoide/',
   github: 'https://github.com/theworldwyrm',
   resume: `${BASE}Anthony_Otoide_Resume.pdf`,
 };
@@ -32,20 +32,20 @@ const img = (file: string) => `${BASE}images/projects/${file}`;
 
 const PROJECTS: Project[] = [
   {
-    title: 'Arctic Ice Ridge Detection with Deep Learning',
+    title: 'Ice Ridge Detection with Deep Learning',
     kind: 'Research · University of Manitoba',
     when: 'Summer 2026',
     icon: Satellite,
     problem:
-      'Ice ridges are hard to map by hand across huge areas of Arctic satellite radar imagery. The goal was an automated way to find them.',
+      'Ice ridges are hard to map by hand across large areas of satellite radar imagery. The goal is an automated way to find them, starting with Lake Winnipeg.',
     did: [
       'Pre-processed Sentinel-1 SAR scenes in ESA SNAP and MATLAB.',
-      'Created and labelled training datasets for semantic segmentation.',
-      'Built a machine-learning workflow in TensorFlow using U-Net models to detect ice ridges.',
+      'Cut the scenes into image tiles, picked a varied set, and marked ice ridges by hand to build a training set of 1,900+ images.',
+      'Wrote the MATLAB training code for a U-Net model that learns to find ice ridges.',
       'Applied image-processing techniques to improve data quality across large datasets.',
     ],
     outcome: 'Hosted a research seminar presenting the work. Model training continues over the 2026 winter break.',
-    tags: ['TensorFlow', 'U-Net', 'MATLAB', 'ESA SNAP', 'SAR', 'Image Processing'],
+    tags: ['MATLAB', 'U-Net', 'ESA SNAP', 'SAR', 'Image Processing'],
     media: [
       { src: img('sar-presentation.mp4'), poster: img('sar-presentation-poster.jpg'), video: true, alt: 'Presenting SAR data processing in SNAP at the research seminar' },
       { src: img('sar-snap-patch.png'), alt: 'Processed SAR image patch from SNAP, used for training data' },
@@ -92,7 +92,8 @@ const PROJECTS: Project[] = [
   },
   {
     title: 'Digital Clock on FPGA',
-    kind: 'Personal project',
+    kind: 'Course project',
+    when: 'Fall 2025',
     icon: Clock,
     problem: 'Implement accurate timekeeping directly in hardware.',
     did: [
@@ -134,7 +135,7 @@ const EXPERIENCE = [
     role: 'Undergraduate Research Assistant: Remote Sensing & ML',
     org: 'University of Manitoba',
     when: 'Summer 2026',
-    points: ['Deep-learning detection of Arctic ice ridges in Sentinel-1 SAR imagery (see Projects).'],
+    points: ['Training data and a deep-learning model for finding ice ridges in Sentinel-1 SAR imagery (see Projects).'],
   },
   {
     role: 'Undergraduate Research Assistant: Precision Agriculture',
@@ -158,10 +159,10 @@ const EXPERIENCE = [
 
 const LEADERSHIP = [
   {
-    role: 'Seminar Organizer',
+    role: 'Webmaster & Seminar Organizer',
     org: 'IEEE GRSS Winnipeg Student Chapter',
-    when: 'Oct 2026',
-    text: 'Helped organize the GRSS–CRSS Student Chapters seminar at UManitoba. I also created and run the chapter’s LinkedIn page.',
+    when: '2026',
+    text: 'I’m the chapter’s webmaster, and I created and run its LinkedIn page. I also helped organize the GRSS–CRSS Student Chapters seminar at UManitoba in October 2026.',
   },
   {
     role: 'Marketing Director & Campus Ministry Representative',
@@ -230,7 +231,7 @@ export default function App() {
             <p className="text-sky-400 font-semibold tracking-wide">Computer Engineering · Co-op</p>
             <h1 className="mt-3 text-4xl md:text-6xl font-bold tracking-tight">Anthony Otoide</h1>
             <p className="mt-6 text-lg text-slate-300 max-w-xl leading-relaxed">
-              I build embedded systems and use machine learning for remote sensing. That includes U-Net models for Arctic satellite radar and data acquisition for an electric race car.
+              I build embedded systems and use machine learning for remote sensing. That includes a U-Net model for satellite radar images of lake ice and data acquisition for an electric race car.
             </p>
             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400">
               <span className="flex items-center gap-2"><GraduationCap className="w-4 h-4" />University of Manitoba · Expected May 2028</span>
