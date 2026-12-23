@@ -234,7 +234,7 @@ export default function App() {
               I build embedded systems and use machine learning for remote sensing. That includes a U-Net model for satellite radar images of lake ice and data acquisition for an electric race car.
             </p>
             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400">
-              <span className="flex items-center gap-2"><GraduationCap className="w-4 h-4" />University of Manitoba · Expected May 2028</span>
+              <span className="flex items-center gap-2"><GraduationCap className="w-4 h-4" />University of Manitoba · Expected May 2029</span>
               <span className="flex items-center gap-2"><MapPin className="w-4 h-4" />Winnipeg, MB</span>
             </div>
             <p className="mt-4 text-sm text-sky-300">Seeking a Summer 2027 co-op in software, embedded or ML.</p>
