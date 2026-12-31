@@ -1,23 +1,21 @@
-import {
-  Mail, Linkedin, Github, FileText, Satellite, Sprout, Droplets, Clock, CloudSun, Crown,
-  Sparkles, Cpu, Code2, Brain, Wrench, Users, ArrowUpRight, MapPin, GraduationCap,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Mail, Linkedin, Github, FileText, ArrowUpRight, Menu, X } from 'lucide-react';
 
 const BASE = import.meta.env.BASE_URL;
 
 const LINKS = {
   email: 'mailto:otoidea@myumanitoba.ca',
+  emailText: 'otoidea@myumanitoba.ca',
   linkedin: 'https://www.linkedin.com/in/anthonyotoide/',
   github: 'https://github.com/theworldwyrm',
   resume: `${BASE}Anthony_Otoide_Resume.pdf`,
+  photography: `${BASE}photography/`,
 };
 
 type Project = {
   title: string;
   kind: string;
   when?: string;
-  icon: LucideIcon;
   problem: string;
   did: string[];
   outcome?: string;
@@ -35,7 +33,6 @@ const PROJECTS: Project[] = [
     title: 'Ice Ridge Detection with Deep Learning',
     kind: 'Research · University of Manitoba',
     when: 'Summer 2026',
-    icon: Satellite,
     problem:
       'Ice ridges are hard to map by hand across large areas of satellite radar imagery. The goal is an automated way to find them, starting with Lake Winnipeg.',
     did: [
@@ -57,7 +54,6 @@ const PROJECTS: Project[] = [
     title: 'Precision Agriculture Sensing & Weather Station',
     kind: 'Research · University of Manitoba',
     when: 'Summer 2025',
-    icon: Sprout,
     problem:
       'Field sensors for agriculture have to keep working reliably in Manitoba conditions, including the cold.',
     did: [
@@ -82,7 +78,6 @@ const PROJECTS: Project[] = [
   {
     title: 'Smart Water Quality Monitor',
     kind: 'Personal project',
-    icon: Droplets,
     problem: 'Water quality testing equipment is often expensive. This is a low-cost alternative.',
     did: [
       'Built an ESP32-based system that measures pH, turbidity and temperature.',
@@ -94,7 +89,6 @@ const PROJECTS: Project[] = [
     title: 'Digital Clock on FPGA',
     kind: 'Course project',
     when: 'Fall 2025',
-    icon: Clock,
     problem: 'Implement accurate timekeeping directly in hardware.',
     did: [
       'Designed a full hours/minutes/seconds clock in Verilog.',
@@ -106,7 +100,6 @@ const PROJECTS: Project[] = [
     title: 'Desktop Weather App',
     kind: 'Personal project',
     when: '2022',
-    icon: CloudSun,
     problem: 'Get comfortable with GUI programming and live data from a web API.',
     did: [
       'Built a Python/PyQt5 desktop app that displays real-time data from an open weather API.',
@@ -117,7 +110,6 @@ const PROJECTS: Project[] = [
   {
     title: 'Chess Engine',
     kind: 'Personal project',
-    icon: Crown,
     problem: 'Model a complete game of chess in software.',
     did: ['Built a working chess engine with move validation and game-state management.'],
     tags: ['Python', 'Pygame', 'Tkinter'],
@@ -172,196 +164,255 @@ const LEADERSHIP = [
   },
 ];
 
-const SKILLS: { group: string; icon: LucideIcon; items: string[] }[] = [
-  { group: 'Languages', icon: Code2, items: ['Python', 'C', 'C++', 'Java', 'MATLAB', 'ARM Assembly', 'Verilog', 'HTML'] },
-  { group: 'Embedded & Hardware', icon: Cpu, items: ['ESP32', 'Arduino', 'FreeRTOS', 'FPGA', 'Sensor testing', 'Ground Penetrating Radar', 'Electronic circuits'] },
-  { group: 'ML & Data', icon: Brain, items: ['TensorFlow', 'U-Net segmentation', 'Image processing', 'Dataset labelling', 'ESA SNAP', 'SAR imagery'] },
-  { group: 'Tools', icon: Wrench, items: ['Git & GitHub', 'VS Code', 'PyQt5', 'REST APIs', 'React', 'Tailwind CSS'] },
+const SKILLS: { group: string; items: string[] }[] = [
+  { group: 'Languages', items: ['Python', 'C', 'C++', 'Java', 'MATLAB', 'ARM Assembly', 'Verilog', 'HTML'] },
+  { group: 'Embedded & Hardware', items: ['ESP32', 'Arduino', 'FreeRTOS', 'FPGA', 'Sensor testing', 'Ground Penetrating Radar', 'Electronic circuits'] },
+  { group: 'ML & Data', items: ['TensorFlow', 'U-Net segmentation', 'Image processing', 'Dataset labelling', 'ESA SNAP', 'SAR imagery'] },
+  { group: 'Tools', items: ['Git & GitHub', 'VS Code', 'PyQt5', 'REST APIs', 'React', 'Tailwind CSS'] },
 ];
 
-const NAV = [
-  ['Projects', 'projects'],
+const NAV: [string, string][] = [
+  ['Work', 'work'],
   ['Experience', 'experience'],
   ['Skills', 'skills'],
-  ['Leadership', 'leadership'],
   ['Contact', 'contact'],
 ];
 
-function Section({ id, title, kicker, children, alt }: { id: string; title: string; kicker: string; children: React.ReactNode; alt?: boolean }) {
+function Heading({ id, children, note }: { id: string; children: React.ReactNode; note?: string }) {
   return (
-    <section id={id} className={`scroll-mt-16 py-20 px-5 ${alt ? 'bg-slate-50' : 'bg-white'}`}>
-      <div className="max-w-5xl mx-auto">
-        <p className="text-sm font-semibold tracking-widest uppercase text-sky-700">{kicker}</p>
-        <h2 className="mt-2 text-3xl md:text-4xl font-bold text-slate-900">{title}</h2>
-        <div className="mt-10">{children}</div>
-      </div>
-    </section>
+    <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-12 items-baseline">
+      <h2 id={id} className="text-[clamp(1.9rem,1.2rem+2.4vw,3rem)] font-semibold tracking-[-0.025em] leading-[1.05] text-ink">{children}</h2>
+      {note && <p className="text-base text-muted max-w-[52ch]">{note}</p>}
+    </div>
   );
 }
 
-function Tag({ children }: { children: React.ReactNode }) {
-  return <span className="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">{children}</span>;
+function Tags({ items }: { items: string[] }) {
+  return (
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted" aria-label="Tools used">
+      {items.map((t) => <li key={t}>{t}</li>)}
+    </ul>
+  );
+}
+
+function MediaGrid({ media }: { media: Media[] }) {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {media.map((m, i) => {
+        const big = m.wide || i === 0 || (i === media.length - 1 && (media.length - 1) % 2 === 1 && !media.slice(1).some((x) => x.wide));
+        const cls = `${big ? 'col-span-2 aspect-[16/10]' : 'aspect-[4/3]'} w-full object-cover rounded-[6px] bg-line`;
+        return m.video ? (
+          <video key={m.src} src={m.src} poster={m.poster} controls playsInline preload="metadata" aria-label={m.alt} className={`${cls} bg-ink`} />
+        ) : (
+          <a key={m.src} href={m.src} target="_blank" rel="noreferrer" className={`${big ? 'col-span-2' : ''} block rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}>
+            <img src={m.src} alt={m.alt} title={m.alt} loading="lazy" className={cls} />
+          </a>
+        );
+      })}
+    </div>
+  );
+}
+
+function CaseStudy({ p, flip }: { p: Project; flip?: boolean }) {
+  return (
+    <article className="grid gap-8 lg:gap-14 lg:grid-cols-12 py-14 md:py-20 border-t border-line first:border-t-0">
+      <div className={`lg:col-span-5 ${flip ? 'lg:order-2 lg:col-start-8' : ''}`}>
+        <p className="text-sm text-muted">{p.kind}{p.when ? `, ${p.when}` : ''}</p>
+        <h3 className="mt-2 text-[clamp(1.5rem,1.1rem+1.4vw,2.25rem)] font-semibold tracking-[-0.02em] leading-[1.1] text-ink text-balance">{p.title}</h3>
+        <p className="mt-5 text-[1.0625rem] leading-relaxed text-ink/85 max-w-[60ch]">{p.problem}</p>
+        <ul className="mt-5 space-y-2.5 text-[0.98rem] leading-relaxed max-w-[60ch]">
+          {p.did.map((d) => (
+            <li key={d} className="pl-5 relative before:absolute before:left-0 before:top-[0.7em] before:w-2 before:h-px before:bg-accent">{d}</li>
+          ))}
+        </ul>
+        {p.outcome && <p className="mt-5 text-[0.98rem] leading-relaxed max-w-[60ch] text-ink"><span className="font-semibold">Result.</span> {p.outcome}</p>}
+        <div className="mt-6"><Tags items={p.tags} /></div>
+        {p.link && (
+          <a href={p.link.href} target="_blank" rel="noreferrer" className="link mt-5 inline-flex items-center gap-1 text-[0.98rem] font-medium">
+            {p.link.label}<ArrowUpRight aria-hidden className="w-4 h-4" />
+          </a>
+        )}
+      </div>
+      {p.media && <div className={`lg:col-span-7 ${flip ? 'lg:order-1 lg:col-start-1 lg:row-start-1' : ''}`}><MediaGrid media={p.media} /></div>}
+    </article>
+  );
+}
+
+function SmallProject({ p }: { p: Project }) {
+  return (
+    <li className="grid gap-2 md:grid-cols-12 md:gap-8 py-7 border-t border-line">
+      <div className="md:col-span-4">
+        <h3 className="text-lg font-semibold tracking-[-0.01em] text-ink leading-snug">{p.title}</h3>
+        <p className="text-sm text-muted">{p.kind}{p.when ? `, ${p.when}` : ''}</p>
+      </div>
+      <div className="md:col-span-8">
+        <p className="text-[0.98rem] leading-relaxed max-w-[64ch]">{p.problem} {p.did.join(' ')}</p>
+        <div className="mt-3"><Tags items={p.tags} /></div>
+      </div>
+    </li>
+  );
+}
+
+function Nav() {
+  const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); btn.current?.focus(); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+  return (
+    <header className="sticky top-0 z-50 bg-paper/90 backdrop-blur-md border-b border-line">
+      <nav className="wrap h-16 flex items-center justify-between gap-6" aria-label="Main">
+        <a href="#top" className="font-semibold tracking-[-0.01em] text-ink">Anthony Otoide</a>
+        <div className="hidden md:flex items-center gap-7 text-[0.95rem]">
+          {NAV.map(([label, id]) => <a key={id} href={`#${id}`} className="navlink">{label}</a>)}
+          <a href={LINKS.photography} className="navlink">Photography</a>
+          <a href={LINKS.resume} target="_blank" rel="noreferrer" className="btn btn-dark">Résumé</a>
+        </div>
+        <button ref={btn} type="button" className="md:hidden -mr-2 p-2.5 rounded-md text-ink press" aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen((o) => !o)}>
+          {open ? <X className="w-6 h-6" aria-hidden /> : <Menu className="w-6 h-6" aria-hidden />}
+          <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
+        </button>
+      </nav>
+      <div id="mobile-nav" data-open={open} className="mobile-nav md:hidden">
+        <div className="wrap pb-5 flex flex-col text-lg">
+          {NAV.map(([label, id]) => <a key={id} href={`#${id}`} onClick={() => setOpen(false)} className="py-3 border-t border-line">{label}</a>)}
+          <a href={LINKS.photography} className="py-3 border-t border-line">Photography</a>
+          <a href={LINKS.resume} target="_blank" rel="noreferrer" className="py-3 border-t border-line">Résumé (PDF)</a>
+        </div>
+      </div>
+    </header>
+  );
 }
 
 export default function App() {
+  const featured = PROJECTS.filter((p) => p.media);
+  const others = PROJECTS.filter((p) => !p.media);
   return (
-    <div className="min-h-screen bg-white text-slate-800 antialiased">
-      {/* Nav */}
-      <header className="fixed top-0 inset-x-0 z-50 bg-slate-950/85 backdrop-blur border-b border-white/10">
-        <nav className="max-w-5xl mx-auto px-5 h-14 flex items-center justify-between">
-          <a href="#top" className="font-bold text-white tracking-tight">Anthony Otoide</a>
-          <div className="hidden md:flex gap-6 text-sm text-slate-300">
-            {NAV.map(([label, id]) => (
-              <a key={id} href={`#${id}`} className="hover:text-white transition-colors">{label}</a>
+    <div className="min-h-screen bg-paper text-ink/90 antialiased">
+      <a href="#work" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] btn btn-dark">Skip to work</a>
+      <Nav />
+
+      <main id="top">
+        {/* Opening: the radar tile is the subject; the name sits beside it */}
+        <section className="wrap pt-12 md:pt-20 pb-16 md:pb-24 grid gap-10 lg:grid-cols-12 lg:gap-14 items-end">
+          <div className="lg:col-span-7 reveal">
+            <div className="flex items-center gap-4">
+              <img src={`${BASE}images/profile.jpg`} alt="Anthony Otoide" width={600} height={600} className="w-16 h-16 md:w-20 md:h-20 rounded-full object-cover" />
+              <p className="text-[0.98rem] leading-snug text-muted">Computer Engineering (Co-op)<br />University of Manitoba, Winnipeg</p>
+            </div>
+            <h1 className="mt-8 text-[clamp(2.5rem,1.2rem+4.6vw,5.25rem)] font-semibold tracking-[-0.035em] leading-[0.95] text-ink text-balance">
+              Embedded systems and machine learning for remote sensing.
+            </h1>
+            <p className="mt-7 text-[1.125rem] md:text-[1.25rem] leading-relaxed max-w-[54ch] text-ink/80">
+              I’m Anthony. I train U-Net models to find ice ridges in satellite radar, build low-cost sensor stations on the ESP32, and work on data acquisition for an electric race car.
+            </p>
+            <p className="mt-6 text-[1rem] text-ink">
+              <span className="font-semibold">Looking for a Summer 2027 co-op</span> in software, embedded or ML. Expected graduation May 2029.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-2.5">
+              <a href={LINKS.email} className="btn btn-accent"><Mail aria-hidden className="w-4 h-4" />Email me</a>
+              <a href={LINKS.resume} target="_blank" rel="noreferrer" className="btn btn-line"><FileText aria-hidden className="w-4 h-4" />Résumé</a>
+              <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="icon-btn" aria-label="LinkedIn"><Linkedin aria-hidden className="w-5 h-5" /></a>
+              <a href={LINKS.github} target="_blank" rel="noreferrer" className="icon-btn" aria-label="GitHub"><Github aria-hidden className="w-5 h-5" /></a>
+            </div>
+          </div>
+          <figure className="lg:col-span-5 reveal reveal-late">
+            <img src={img('sar-snap-patch.png')} alt="A processed Sentinel-1 radar tile of lake ice: grainy grey ice with dark open patches" width={512} height={512}
+                 className="w-full aspect-square object-cover rounded-[6px] [image-rendering:auto]" />
+            <figcaption className="mt-3 text-sm text-muted max-w-[46ch]">
+              A Sentinel-1 SAR tile after processing in ESA SNAP. Tiles like this, 1,900+ of them labelled by hand, are the training set for my ice-ridge model.
+            </figcaption>
+          </figure>
+        </section>
+
+        {/* Work */}
+        <section aria-labelledby="work" className="scroll-mt-16 bg-white border-y border-line">
+          <div className="wrap pt-20 md:pt-28">
+            <Heading id="work" note="Two summers of research at the University of Manitoba, then the projects I built on my own and in class.">Selected work</Heading>
+          </div>
+          <div className="wrap">
+            {featured.map((p, i) => <CaseStudy key={p.title} p={p} flip={i % 2 === 1} />)}
+          </div>
+          <div className="wrap pb-20 md:pb-28">
+            <h3 className="text-xl font-semibold tracking-[-0.015em] text-ink mb-2">Also built</h3>
+            <ul>{others.map((p) => <SmallProject key={p.title} p={p} />)}</ul>
+          </div>
+        </section>
+
+        {/* Experience */}
+        <section aria-labelledby="experience" className="scroll-mt-16 wrap py-20 md:py-28">
+          <Heading id="experience">Experience</Heading>
+          <ol className="mt-12">
+            {EXPERIENCE.map((e) => (
+              <li key={e.role} className="grid gap-1 md:grid-cols-12 md:gap-8 py-6 border-t border-line">
+                <p className="md:col-span-3 text-sm text-muted md:pt-1">{e.when}</p>
+                <div className="md:col-span-9">
+                  <h3 className="text-lg font-semibold text-ink leading-snug">{e.role}</h3>
+                  <p className="text-[0.98rem] text-muted">{e.org}</p>
+                  <ul className="mt-2 text-[0.98rem] leading-relaxed max-w-[64ch]">{e.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* Skills */}
+        <section aria-labelledby="skills" className="scroll-mt-16 bg-white border-y border-line">
+          <div className="wrap py-20 md:py-28">
+            <Heading id="skills" note="Relevant coursework: Microprocessing Systems (ARM Assembly), Data Structures and Statistics.">Skills</Heading>
+            <dl className="mt-12 grid gap-x-12 sm:grid-cols-2">
+              {SKILLS.map((s) => (
+                <div key={s.group} className="py-6 border-t border-line">
+                  <dt className="text-lg font-semibold text-ink">{s.group}</dt>
+                  <dd className="mt-2 text-[1rem] leading-relaxed text-ink/80">{s.items.join(', ')}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        {/* Leadership */}
+        <section aria-labelledby="leadership" className="scroll-mt-16 wrap py-20 md:py-28">
+          <Heading id="leadership">Leadership and community</Heading>
+          <div className="mt-12 grid gap-x-12 md:grid-cols-2">
+            {LEADERSHIP.map((l) => (
+              <article key={l.role} className="py-6 border-t border-line">
+                <h3 className="text-lg font-semibold text-ink leading-snug">{l.role}</h3>
+                <p className="text-[0.98rem] text-muted">{l.org}, {l.when}</p>
+                <p className="mt-3 text-[1rem] leading-relaxed max-w-[60ch]">{l.text}</p>
+              </article>
             ))}
           </div>
-          <a href={LINKS.resume} target="_blank" rel="noreferrer"
-             className="text-sm font-medium px-3 py-1.5 rounded-md bg-sky-500 text-white hover:bg-sky-400 transition-colors">
-            Résumé
-          </a>
-        </nav>
-      </header>
+          <p className="mt-8 text-[1rem] leading-relaxed max-w-[64ch]">
+            Outside engineering I play table tennis, chess and soccer, and I photograph portraits and events around Winnipeg. <a className="link" href={LINKS.photography}>See my photography</a>.
+          </p>
+        </section>
 
-      {/* Hero */}
-      <section id="top" className="relative bg-slate-950 text-white pt-32 pb-24 px-5 overflow-hidden">
-        <div className="absolute inset-0 opacity-[0.07]"
-             style={{ backgroundImage: 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
-        <div className="relative max-w-5xl mx-auto flex flex-col-reverse md:flex-row items-center gap-12">
-          <div className="flex-1">
-            <p className="text-sky-400 font-semibold tracking-wide">Computer Engineering · Co-op</p>
-            <h1 className="mt-3 text-4xl md:text-6xl font-bold tracking-tight">Anthony Otoide</h1>
-            <p className="mt-6 text-lg text-slate-300 max-w-xl leading-relaxed">
-              I build embedded systems and use machine learning for remote sensing. That includes a U-Net model for satellite radar images of lake ice and data acquisition for an electric race car.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400">
-              <span className="flex items-center gap-2"><GraduationCap className="w-4 h-4" />University of Manitoba · Expected May 2029</span>
-              <span className="flex items-center gap-2"><MapPin className="w-4 h-4" />Winnipeg, MB</span>
-            </div>
-            <p className="mt-4 text-sm text-sky-300">Seeking a Summer 2027 co-op in software, embedded or ML.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#projects" className="px-5 py-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 font-medium transition-colors">See my projects</a>
-              <a href={LINKS.resume} target="_blank" rel="noreferrer" className="px-5 py-2.5 rounded-lg border border-white/20 hover:bg-white/10 font-medium flex items-center gap-2 transition-colors">
-                <FileText className="w-4 h-4" />Résumé
-              </a>
-              <a href={LINKS.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="p-2.5 rounded-lg border border-white/20 hover:bg-white/10 transition-colors"><Linkedin className="w-5 h-5" /></a>
-              <a href={LINKS.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="p-2.5 rounded-lg border border-white/20 hover:bg-white/10 transition-colors"><Github className="w-5 h-5" /></a>
-              <a href={LINKS.email} aria-label="Email" className="p-2.5 rounded-lg border border-white/20 hover:bg-white/10 transition-colors"><Mail className="w-5 h-5" /></a>
+        {/* Contact */}
+        <section aria-labelledby="contact" className="scroll-mt-16 bg-ink text-paper">
+          <div className="wrap py-20 md:py-28">
+            <h2 id="contact" className="text-[clamp(2.2rem,1.2rem+4vw,4.5rem)] font-semibold tracking-[-0.03em] leading-[1] max-w-[18ch] text-balance">
+              Hiring for Summer 2027? Let’s talk.
+            </h2>
+            <p className="mt-6 text-[1.125rem] leading-relaxed text-paper/75 max-w-[54ch]">I’m looking for a co-op in software, embedded systems or ML. Email is the fastest way to reach me.</p>
+            <a href={LINKS.email} className="mt-10 inline-block text-[clamp(1.25rem,0.9rem+1.6vw,2.25rem)] font-medium tracking-[-0.015em] underline decoration-paper/30 underline-offset-[0.2em] hover:decoration-paper transition-[text-decoration-color] duration-200 break-all">
+              {LINKS.emailText}
+            </a>
+            <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-[1rem]">
+              <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-paper/80 hover:text-paper"><Linkedin aria-hidden className="w-4 h-4" />LinkedIn</a>
+              <a href={LINKS.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-paper/80 hover:text-paper"><Github aria-hidden className="w-4 h-4" />GitHub</a>
+              <a href={LINKS.resume} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-paper/80 hover:text-paper"><FileText aria-hidden className="w-4 h-4" />Résumé (PDF)</a>
             </div>
           </div>
-          <img src={`${BASE}images/profile.jpg`} alt="Anthony Otoide"
-               className="w-44 h-44 md:w-60 md:h-60 rounded-full object-cover ring-4 ring-sky-500/40 shadow-2xl" />
-        </div>
-      </section>
-
-      {/* Projects */}
-      <Section id="projects" kicker="Portfolio" title="Engineering Projects">
-        <div className="grid md:grid-cols-2 gap-6">
-          {PROJECTS.map((p) => (
-            <article key={p.title} className="flex flex-col rounded-xl border border-slate-200 p-6 hover:border-sky-300 hover:shadow-lg transition-all">
-              <div className="flex items-start gap-4">
-                <div className="shrink-0 w-11 h-11 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center"><p.icon className="w-6 h-6" /></div>
-                <div>
-                  <h3 className="text-lg font-semibold text-slate-900 leading-snug">{p.title}</h3>
-                  <p className="text-sm text-slate-500">{p.kind}{p.when ? ` · ${p.when}` : ''}</p>
-                </div>
-              </div>
-              <p className="mt-4 text-sm"><span className="font-semibold text-slate-900">Problem: </span>{p.problem}</p>
-              <p className="mt-3 text-sm font-semibold text-slate-900">What I did</p>
-              <ul className="mt-1 space-y-1 text-sm list-disc pl-5 marker:text-sky-500">
-                {p.did.map((d) => <li key={d}>{d}</li>)}
-              </ul>
-              {p.outcome && <p className="mt-3 text-sm"><span className="font-semibold text-slate-900">Result: </span>{p.outcome}</p>}
-              {p.media && (
-                <div className="mt-5 grid grid-cols-2 gap-2">
-                  {p.media.map((m) => m.video ? (
-                    <video key={m.src} src={m.src} poster={m.poster} controls playsInline preload="metadata" aria-label={m.alt}
-                           className={`w-full h-32 object-cover rounded-lg bg-black ${m.wide ? 'col-span-2 h-56' : ''}`} />
-                  ) : (
-                    <a key={m.src} href={m.src} target="_blank" rel="noreferrer" className={m.wide ? 'col-span-2' : ''}>
-                      <img src={m.src} alt={m.alt} title={m.alt} loading="lazy"
-                           className={`w-full object-cover rounded-lg border border-slate-200 hover:opacity-90 transition-opacity ${m.wide ? 'h-56' : 'h-32'}`} />
-                    </a>
-                  ))}
-                </div>
-              )}
-              <div className="mt-auto pt-5 flex flex-wrap gap-2">{p.tags.map((t) => <Tag key={t}>{t}</Tag>)}</div>
-              {p.link && (
-                <a href={p.link.href} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-sky-700 hover:text-sky-900">
-                  {p.link.label}<ArrowUpRight className="w-4 h-4" />
-                </a>
-              )}
-            </article>
-          ))}
-        </div>
-      </Section>
-
-      {/* Experience */}
-      <Section id="experience" kicker="Background" title="Experience" alt>
-        <ol className="relative border-l-2 border-slate-200 ml-2 space-y-8">
-          {EXPERIENCE.map((e) => (
-            <li key={e.role} className="pl-6 relative">
-              <span className="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-sky-500 ring-4 ring-slate-50" />
-              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-1">
-                <h3 className="font-semibold text-slate-900">{e.role} <span className="font-normal text-slate-500">· {e.org}</span></h3>
-                <span className="text-sm text-slate-500 shrink-0">{e.when}</span>
-              </div>
-              <ul className="mt-2 text-sm space-y-1">{e.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>
-            </li>
-          ))}
-        </ol>
-      </Section>
-
-      {/* Skills */}
-      <Section id="skills" kicker="Toolbox" title="Technical Skills">
-        <div className="grid sm:grid-cols-2 gap-6">
-          {SKILLS.map((s) => (
-            <div key={s.group} className="rounded-xl border border-slate-200 p-6">
-              <h3 className="flex items-center gap-2 font-semibold text-slate-900"><s.icon className="w-5 h-5 text-sky-600" />{s.group}</h3>
-              <div className="mt-4 flex flex-wrap gap-2">{s.items.map((i) => <Tag key={i}>{i}</Tag>)}</div>
-            </div>
-          ))}
-        </div>
-        <p className="mt-6 text-sm text-slate-500">
-          <span className="font-semibold text-slate-700">Relevant coursework:</span> Microprocessing Systems (ARM Assembly), Data Structures, Statistics
-        </p>
-      </Section>
-
-      {/* Leadership */}
-      <Section id="leadership" kicker="Beyond the lab" title="Leadership & Community" alt>
-        <div className="grid md:grid-cols-2 gap-6">
-          {LEADERSHIP.map((l) => (
-            <div key={l.role} className="rounded-xl bg-white border border-slate-200 p-6">
-              <Users className="w-6 h-6 text-sky-600" />
-              <h3 className="mt-3 font-semibold text-slate-900">{l.role}</h3>
-              <p className="text-sm text-slate-500">{l.org} · {l.when}</p>
-              <p className="mt-3 text-sm">{l.text}</p>
-            </div>
-          ))}
-        </div>
-        <div className="mt-6 rounded-xl bg-white border border-slate-200 p-6 flex items-start gap-4">
-          <Sparkles className="w-6 h-6 text-sky-600 shrink-0" />
-          <p className="text-sm">
-            <span className="font-semibold text-slate-900">Outside engineering:</span> I play table tennis, chess and soccer. I also volunteer at St. Paul’s College events.
-          </p>
-        </div>
-      </Section>
-
-      {/* Contact */}
-      <section id="contact" className="scroll-mt-16 bg-slate-950 text-white py-20 px-5">
-        <div className="max-w-3xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-bold">Let’s talk</h2>
-          <p className="mt-4 text-slate-300">I’m looking for a Summer 2027 co-op in software, embedded systems or ML. The best way to reach me is email.</p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <a href={LINKS.email} className="px-5 py-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 font-medium flex items-center gap-2"><Mail className="w-4 h-4" />otoidea@myumanitoba.ca</a>
-            <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="px-5 py-2.5 rounded-lg border border-white/20 hover:bg-white/10 font-medium flex items-center gap-2"><Linkedin className="w-4 h-4" />LinkedIn</a>
-            <a href={LINKS.github} target="_blank" rel="noreferrer" className="px-5 py-2.5 rounded-lg border border-white/20 hover:bg-white/10 font-medium flex items-center gap-2"><Github className="w-4 h-4" />GitHub</a>
-          </div>
-          <p className="mt-14 text-xs text-slate-500">
-            © {new Date().getFullYear()} Anthony Otoide · Built with React &amp; Tailwind CSS ·{' '}
-            <a href={`${BASE}photography/`} className="underline hover:text-slate-300">Photography</a>
-          </p>
-        </div>
-      </section>
+          <footer className="wrap"><div className="py-8 border-t border-paper/15 flex flex-wrap justify-between gap-4 text-sm text-paper/60">
+            <p>© {new Date().getFullYear()} Anthony Otoide</p>
+            <a href={LINKS.photography} className="hover:text-paper">Photography portfolio</a>
+          </div></footer>
+        </section>
+      </main>
     </div>
   );
 }
